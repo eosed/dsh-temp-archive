@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="临时对话">
+  <defs>
+    <linearGradient id="dta-bubble" x1="6" y1="4" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b8def"/>
+      <stop offset="1" stop-color="#7c5cf5"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 3.5c-7.2 0-13 4.9-13 11 0 3.3 1.7 6.3 4.5 8.3v4.6c0 .9 1 1.4 1.8.9l4-2.5c.9.2 1.8.3 2.7.3 7.2 0 13-4.9 13-11S23.2 3.5 16 3.5Z" fill="url(#dta-bubble)"/>
+  <circle cx="16" cy="14.2" r="5.4" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2.4" stroke-linecap="round"/>
+  <path d="M16 11.2v3.2l2.3 1.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

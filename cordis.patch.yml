@@ -1,0 +1,5 @@
+# 一条干净的双面插件行：Node 半边是包默认导出，浏览器半边走 dsh.client。
+# 行 id 必须等于包名，客户端模块注册表靠它解析 ./client。
+- insert:
+    - id: dsh-temp-archive
+      name: 'dsh-temp-archive'
