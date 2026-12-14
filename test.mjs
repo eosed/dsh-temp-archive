@@ -38,7 +38,8 @@ function boot() {
   const routes = new Map()
   const listens = []
   const ctx = {
-    logger: () => () => {},
+    /* 真实契约：ctx.logger() 返回带级别方法的对象，不是可调用函数（0.3.0 起） */
+    logger: () => ({ info() {}, warn() {}, error() {} }),
     effect: (fn) => fn(),
     on: (name, handler) => listens.push([name, handler]),
     connection: {
