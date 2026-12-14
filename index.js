@@ -54,7 +54,16 @@ export function expiresAt(mark, hours = DEFAULT_HOURS) {
 export function apply(ctx) {
   let log = () => {}
   try {
-    log = ctx.logger('dsh-temp-archive')
+    const logger = ctx.logger('dsh-temp-archive')
+    if (typeof logger === 'function') {
+      log = logger
+    } else if (logger && typeof logger.info === 'function') {
+      /* 0.3.0 起 logger 返回带级别方法的对象，不再是一个可直接调用的函数 */
+      log = (level, ...args) => {
+        const fn = typeof logger[level] === 'function' ? logger[level] : logger.info
+        fn.apply(logger, args)
+      }
+    }
   } catch {
     /* 没有 logger 也能跑，日志不是功能 */
   }
