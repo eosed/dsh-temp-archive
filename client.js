@@ -17,44 +17,39 @@ window.__ModuleLoader__.load({
     const h = React.createElement
 
     const API = './api/dsh-temp-archive'
+    const NS = 'dsh-temp-archive'
     const HEARTBEAT_MS = 60 * 1000
     const DEFAULT_HOURS = 24
     const MIN_HOURS = 1
     const MAX_HOURS = 720
 
-    const COPY = {
+    /** 文案交给 Client locale 服务：注册一份字典，界面上只认 t()，换语言即时跟随。 */
+    const DICTS = {
       zh: {
         option: '临时对话',
-        optionMarked: (hours) => `临时对话 · ${hours} 小时后归档`,
+        optionMarked: '临时对话 · {hours} 小时后归档',
         optionHint: '离开这个对话后，超过右边的时长就自动归档。',
         hoursHint: '离开多久后自动归档（1–720 小时）',
         hourUnit: '小时',
-        badge: (label) => `临时 · ${label}`,
+        badge: '临时 · {label}',
         badgeHint: '这是临时对话，点击取消自动归档。',
         soon: '即将归档',
-        hours: (n) => `${n} 小时`,
-        minutes: (n) => `${n} 分钟`,
+        hours: '{n} 小时',
+        minutes: '{n} 分钟',
       },
       en: {
         option: 'Temporary chat',
-        optionMarked: (hours) => `Temporary chat · archives in ${hours}h`,
+        optionMarked: 'Temporary chat · archives in {hours}h',
         optionHint: 'Once you leave this conversation it archives itself after the hours on the right.',
         hoursHint: 'Hours of absence before archiving (1–720)',
         hourUnit: 'h',
-        badge: (label) => `Temp · ${label}`,
+        badge: 'Temp · {label}',
         badgeHint: 'Temporary chat. Click to keep it from archiving.',
         soon: 'archiving soon',
-        hours: (n) => `${n}h`,
-        minutes: (n) => `${n}m`,
+        hours: '{n}h',
+        minutes: '{n}m',
       },
     }
-
-    const locale = () =>
-      String(document.documentElement.lang || navigator.language || 'en')
-        .toLowerCase()
-        .startsWith('zh')
-        ? 'zh'
-        : 'en'
 
     async function request(path, body) {
       const response = await fetch(
@@ -71,11 +66,10 @@ window.__ModuleLoader__.load({
       return await response.json()
     }
 
-    function remainingLabel(state) {
-      const copy = COPY[locale()]
+    function remainingLabel(state, t) {
       const minutes = Math.max(0, Math.round((state.remainingMs ?? 0) / 60000))
-      if (minutes < 60) return minutes === 0 ? copy.soon : copy.minutes(minutes)
-      return copy.hours(Math.max(1, Math.round(minutes / 60)))
+      if (minutes < 60) return minutes === 0 ? t('soon') : t('minutes', { n: minutes })
+      return t('hours', { n: Math.max(1, Math.round(minutes / 60)) })
     }
 
     /**
@@ -148,7 +142,7 @@ window.__ModuleLoader__.load({
 
     function TemporaryOption(props) {
       const { state, hours, busy, temporary, toggle, setHours } = useTemporary(props.sessionId)
-      const copy = COPY[locale()]
+      const t = props.t
       /** null 表示没在编辑，输入框显示宿主的值；有草稿就显示草稿，失焦或回车才提交。 */
       const [draft, setDraft] = React.useState(null)
 
@@ -165,7 +159,7 @@ window.__ModuleLoader__.load({
         h(
           'label',
           {
-            title: copy.optionHint,
+            title: t('optionHint'),
             style: {
               display: 'inline-flex',
               alignItems: 'center',
@@ -190,7 +184,7 @@ window.__ModuleLoader__.load({
               accentColor: 'var(--dsw-alias-brand-primary)',
             },
           }),
-          h('span', null, temporary ? copy.optionMarked(hours) : copy.option),
+          h('span', null, temporary ? t('optionMarked', { hours }) : t('option')),
         ),
         h(
           'span',
@@ -212,7 +206,7 @@ window.__ModuleLoader__.load({
             max: MAX_HOURS,
             step: 1,
             value: draft ?? String(hours),
-            title: copy.hoursHint,
+            title: t('hoursHint'),
             onChange: (event) => setDraft(event.target.value),
             onBlur: commit,
             onKeyDown: (event) => {
@@ -229,7 +223,7 @@ window.__ModuleLoader__.load({
               lineHeight: '18px',
             },
           }),
-          h('span', null, copy.hourUnit),
+          h('span', null, t('hourUnit')),
         ),
       )
     }
@@ -237,13 +231,13 @@ window.__ModuleLoader__.load({
     function TemporaryBadge(props) {
       const { state, temporary, clear } = useTemporary(props.sessionId)
       if (!temporary) return null
-      const copy = COPY[locale()]
+      const t = props.t
 
       return h(
         'button',
         {
           type: 'button',
-          title: copy.badgeHint,
+          title: t('badgeHint'),
           onClick: clear,
           style: {
             display: 'inline-flex',
@@ -259,26 +253,42 @@ window.__ModuleLoader__.load({
             cursor: 'pointer',
           },
         },
-        copy.badge(remainingLabel(state)),
+        t('badge', { label: remainingLabel(state, t) }),
       )
     }
 
-    return {
-      inject: ['slots'],
-      apply(ctx) {
-        const register = (slot, id, order, label, component) =>
-          ctx.slots.inject(slot, () =>
-            ctx.slots.register({ name: slot, id, order, label }, component),
-          )
+    /** 语言切换时让组件重渲染，文案才会跟着变。 */
+    function localized(Component, ctx) {
+      const t = ctx.locale.bind(NS)
+      return function Localized(props) {
+        const [, force] = React.useState(0)
+        React.useEffect(() => ctx.locale.subscribe(() => force((n) => n + 1)), [])
+        return h(Component, { ...props, t })
+      }
+    }
 
-        register('conversation.hero.options', 'dsh-temp-archive.toggle', 10, '临时对话', TemporaryOption)
-        register(
-          'conversation.session.header.utilities',
-          'dsh-temp-archive.badge',
-          20,
-          '临时对话',
-          TemporaryBadge,
-        )
+    return {
+      inject: ['slots', 'locale'],
+      apply(ctx) {
+        ctx.effect(function* () {
+          yield ctx.locale.register(NS, DICTS)
+          const register = (slot, id, order, label, component) =>
+            ctx.slots.inject(slot, () =>
+              ctx.slots.register(
+                { name: slot, id, order, label, locale: NS },
+                localized(component, ctx),
+              ),
+            )
+
+          register('conversation.hero.options', 'dsh-temp-archive.toggle', 10, '临时对话', TemporaryOption)
+          register(
+            'conversation.session.header.utilities',
+            'dsh-temp-archive.badge',
+            20,
+            '临时对话',
+            TemporaryBadge,
+          )
+        })
       },
     }
   },

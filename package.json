@@ -1,6 +1,6 @@
 {
   "name": "dsh-temp-archive",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "新开对话时可勾选“临时对话”：离开这个对话超过设定小时数后自动归档。",
