@@ -14,7 +14,7 @@
 
 把本目录作为一个插件装进 DSH：在插件里选择这个目录安装即可（本目录就是包根，`dsh.bundle.patch` 指向 `cordis.patch.yml`）。
 
-要求 `dsh >= 0.3.0-rc.1`；宿主侧一个服务类，客户端一个 `session.options.session` 槽位，没有额外依赖。
+要求 `dsh ^0.3.0-rc.1`（`package.json` 的 `engines.dsh`）；宿主侧一个服务类，客户端一个 `session.options.session` 槽位，没有额外依赖。
 
 ## 数据放在哪
 
@@ -31,4 +31,4 @@
 node test.mjs     # 宿主半边：勾选、心跳、到期、持久化、重启读回
 ```
 
-`index.js` 宿主半边，`client.js` 客户端半边（`immediately: true`），`docs/DETAIL*.md` 是插件详情页的说明。
+`index.js` 宿主半边，`client.js` 客户端半边（`immediately: true`）。插件页的说明取这份 README（没有声明 `meta.detail`，所以不显示详情文档）。

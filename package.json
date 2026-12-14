@@ -1,10 +1,22 @@
 {
   "name": "dsh-temp-archive",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "新开对话时可勾选“临时对话”：离开这个对话超过设定小时数后自动归档。",
   "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "archive",
+    "session"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eosed/dsh-temp-archive.git"
+  },
+  "homepage": "https://github.com/eosed/dsh-temp-archive#readme",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -17,9 +29,7 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg",
-    "docs/DETAIL.md",
-    "docs/DETAIL.zh.md"
+    "icon.svg"
   ],
   "dsh": {
     "bundle": {
@@ -32,6 +42,6 @@
     }
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1"
+    "dsh": "^0.3.0-rc.1"
   }
 }

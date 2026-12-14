@@ -1,7 +1,6 @@
 {
   "meta": {
-    "title": "Temporary Chat",
-    "description": "Tick “Temporary chat” when starting a conversation: once you leave it for longer than the hours shown beside the checkbox, it archives itself. You can cancel at any time.",
-    "detail": "docs/DETAIL.md"
+    "title": "Temporary chat",
+    "description": "Tick “Temporary chat” when starting a conversation: once you leave it for longer than the hours shown beside the checkbox, it archives itself. You can cancel at any time."
   }
 }
